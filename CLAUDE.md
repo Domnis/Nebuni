@@ -7,9 +7,12 @@ and stores them locally so they can be used offline.
 
 ## Stack
 
-- Kotlin Multiplatform + Compose Multiplatform, single module `:composeApp`
-  - targets: `androidTarget`, `iosX64` / `iosArm64` / `iosSimulatorArm64`, `jvm("desktop")`
-  - shared code in `composeApp/src/commonMain`, platform code in `androidMain`, `iosMain`, `desktopMain`
+- Kotlin Multiplatform + Compose Multiplatform, two Gradle modules:
+  - `:composeApp`: KMP library with the shared code (UI, Ktor, Room, Koin)
+    - targets: `android` (KMP library target, with host tests), `iosArm64` / `iosSimulatorArm64`, `jvm("desktop")`
+    - shared code in `composeApp/src/commonMain`, platform code in `androidMain`, `iosMain`, `desktopMain`
+  - `:androidApp`: the Android application, built on top of `:composeApp`
+- App version (shared by Android and iOS): `version.properties` at the repository root.
 - Networking: Ktor (engine per platform: OkHttp, Darwin, CIO) with kotlinx.serialization
 - Persistence: Room (KMP) with the bundled SQLite driver, KSP for the Room compiler
 - DI: Koin (BOM), navigation: `org.jetbrains.androidx.navigation`, Material 3 adaptive
@@ -19,7 +22,7 @@ and stores them locally so they can be used offline.
 ## Commands
 
 - Full verification (run by the orchestrator, do not run it yourself):
-  `./gradlew :composeApp:desktopTest :composeApp:iosSimulatorArm64Test :composeApp:testDebugUnitTest :composeApp:lintDebug`
+  `./gradlew :composeApp:desktopTest :composeApp:iosSimulatorArm64Test :composeApp:testAndroidHostTest :androidApp:testDebugUnitTest :androidApp:lintDebug`
 - Fast loop while working: `./gradlew :composeApp:desktopTest --tests '<TestClass>' -q`
 
 ## Conventions
